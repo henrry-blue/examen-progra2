@@ -3,10 +3,12 @@ package windows;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 
@@ -63,13 +65,24 @@ public class GradesWindow extends JFrame {
         addRowPanel.add(gradeField);
         addRowPanel.add(addButton);
 
-        // Fila 2: Boton para borrar la fila seleccionada
+        // Fila 2: Botones de Borrar, Promedio y la etiqueta del resultado
         MyPanel actionsPanel = new MyPanel(baseTheme, 10, new FlowLayout(FlowLayout.LEFT, 10, 5));
 
         MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
         deleteButton.setPreferredSize(new Dimension(110, 35));
 
+        // Boton para calcular el promedio
+        MyButton averageButton = new MyButton("Promedio", baseTheme, 10);
+        averageButton.setPreferredSize(new Dimension(110, 35));
+
+        // Etiqueta JLabel usando el color y fuente de BaseTheme para mostrar el promedio
+        JLabel averageLabel = new JLabel("Promedio: --");
+        averageLabel.setForeground(baseTheme.textOverColor());
+        averageLabel.setFont(baseTheme.font(Font.BOLD, 15));
+
         actionsPanel.add(deleteButton);
+        actionsPanel.add(averageButton);
+        actionsPanel.add(averageLabel);
 
         // Agregamos las dos filas al panel de abajo y lo ponemos en SOUTH
         bottomPanel.add(addRowPanel);
@@ -119,6 +132,20 @@ public class GradesWindow extends JFrame {
             // Si devuelve false es porque no habia ninguna fila seleccionada
             if (!deleted) {
                 JOptionPane.showMessageDialog(this, "Selecciona una fila de la tabla para borrar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+
+        // Accion al hacer clic en el boton Promedio
+        averageButton.addActionListener((event) -> {
+            // Pedimos el promedio a la tabla
+            double avg = table.getAverage();
+
+            // Si devuelve -1 es porque no hay filas en la tabla
+            if (avg < 0) {
+                averageLabel.setText("No hay notas");
+            } else {
+                // Formateamos el resultado para que muestre solo 2 decimales
+                averageLabel.setText(String.format("Promedio: %.2f", avg));
             }
         });
 
