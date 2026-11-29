@@ -3,6 +3,7 @@ package windows;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
@@ -42,10 +43,12 @@ public class GradesWindow extends JFrame {
         JScrollPane scrollPane = table.inScrollPane();
         panel.add(scrollPane, BorderLayout.CENTER);
 
-        // Creamos el panel de abajo para poner los campos de texto y el boton
-        MyPanel bottomPanel = new MyPanel(baseTheme, 10, new FlowLayout(FlowLayout.LEFT, 10, 10));
+        // Panel de abajo dividido en 2 filas para ordenar los campos y botones
+        MyPanel bottomPanel = new MyPanel(baseTheme, 10, new GridLayout(2, 1, 0, 5));
 
-        // Campos de texto para ingresar la materia y la nota
+        // Fila 1: Campos de texto para ingresar la materia y la nota
+        MyPanel addRowPanel = new MyPanel(baseTheme, 10, new FlowLayout(FlowLayout.LEFT, 10, 5));
+
         MyTextField subjectField = new MyTextField("Materia", baseTheme);
         subjectField.setPreferredSize(new Dimension(180, 35));
 
@@ -56,10 +59,21 @@ public class GradesWindow extends JFrame {
         MyButton addButton = new MyButton("Agregar", baseTheme, 10);
         addButton.setPreferredSize(new Dimension(110, 35));
 
-        // Agregamos los componentes al panel de abajo y lo ponemos en SOUTH
-        bottomPanel.add(subjectField);
-        bottomPanel.add(gradeField);
-        bottomPanel.add(addButton);
+        addRowPanel.add(subjectField);
+        addRowPanel.add(gradeField);
+        addRowPanel.add(addButton);
+
+        // Fila 2: Boton para borrar la fila seleccionada
+        MyPanel actionsPanel = new MyPanel(baseTheme, 10, new FlowLayout(FlowLayout.LEFT, 10, 5));
+
+        MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
+        deleteButton.setPreferredSize(new Dimension(110, 35));
+
+        actionsPanel.add(deleteButton);
+
+        // Agregamos las dos filas al panel de abajo y lo ponemos en SOUTH
+        bottomPanel.add(addRowPanel);
+        bottomPanel.add(actionsPanel);
         panel.add(bottomPanel, BorderLayout.SOUTH);
 
         // Accion al hacer clic en el boton Agregar
@@ -94,6 +108,17 @@ public class GradesWindow extends JFrame {
             } catch (NumberFormatException ex) {
                 // Si no escribio un numero entero valido, mostramos este mensaje
                 JOptionPane.showMessageDialog(this, "La nota debe ser un numero entero.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        // Accion al hacer clic en el boton Borrar
+        deleteButton.addActionListener((event) -> {
+            // Intentamos borrar la fila seleccionada usando el metodo de MyTable
+            boolean deleted = table.removeSelectedRow();
+
+            // Si devuelve false es porque no habia ninguna fila seleccionada
+            if (!deleted) {
+                JOptionPane.showMessageDialog(this, "Selecciona una fila de la tabla para borrar.", "Aviso", JOptionPane.WARNING_MESSAGE);
             }
         });
 

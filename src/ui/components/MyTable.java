@@ -41,7 +41,6 @@ public class MyTable extends JTable {
         styleCells();
         styleHeader();
         setData(rData);
-
     }
 
     private void styleCells() {
@@ -70,6 +69,21 @@ public class MyTable extends JTable {
         model.addRow(row);
     }
 
+    // Metodo para borrar la fila que este seleccionada en la tabla
+    public boolean removeSelectedRow() {
+        // Buscamos el indice de la fila seleccionada (-1 si no hay ninguna)
+        int selectedRow = getSelectedRow();
+
+        // Si selecciono una fila valida, la borramos del modelo y devolvemos true
+        if (selectedRow != -1) {
+            model.removeRow(selectedRow);
+            return true;
+        }
+
+        // Si no habia fila seleccionada, devolvemos false
+        return false;
+    }
+
     public JScrollPane inScrollPane() {
         JScrollPane scrollPane = new JScrollPane(this);
         Color border = theme.buttonBorderColor();
@@ -77,5 +91,4 @@ public class MyTable extends JTable {
         scrollPane.getViewport().setBackground(theme.primaryBase());
         return scrollPane;
     }
-
 }
