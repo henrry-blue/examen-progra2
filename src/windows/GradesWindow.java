@@ -89,6 +89,16 @@ public class GradesWindow extends JFrame {
         bottomPanel.add(actionsPanel);
         panel.add(bottomPanel, BorderLayout.SOUTH);
 
+        // Metodo auxiliar para actualizar la etiqueta del promedio cada vez que cambian los datos
+        Runnable updateAverage = () -> {
+            double avg = table.getAverage();
+            if (avg < 0) {
+                averageLabel.setText("No hay notas");
+            } else {
+                averageLabel.setText(String.format("Promedio: %.2f", avg));
+            }
+        };
+
         // Accion al hacer clic en el boton Agregar
         addButton.addActionListener((event) -> {
             // Sacamos el texto de los campos y quitamos espacios extra
@@ -118,6 +128,9 @@ public class GradesWindow extends JFrame {
                 subjectField.setText("");
                 gradeField.setText("");
 
+                // Actualizamos el promedio automaticamente al agregar una nota
+                updateAverage.run();
+
             } catch (NumberFormatException ex) {
                 // Si no escribio un numero entero valido, mostramos este mensaje
                 JOptionPane.showMessageDialog(this, "La nota debe ser un numero entero.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -132,21 +145,15 @@ public class GradesWindow extends JFrame {
             // Si devuelve false es porque no habia ninguna fila seleccionada
             if (!deleted) {
                 JOptionPane.showMessageDialog(this, "Selecciona una fila de la tabla para borrar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            } else {
+                // Actualizamos el promedio automaticamente al borrar una nota
+                updateAverage.run();
             }
         });
 
         // Accion al hacer clic en el boton Promedio
         averageButton.addActionListener((event) -> {
-            // Pedimos el promedio a la tabla
-            double avg = table.getAverage();
-
-            // Si devuelve -1 es porque no hay filas en la tabla
-            if (avg < 0) {
-                averageLabel.setText("No hay notas");
-            } else {
-                // Formateamos el resultado para que muestre solo 2 decimales
-                averageLabel.setText(String.format("Promedio: %.2f", avg));
-            }
+            updateAverage.run();
         });
 
         setVisible(true);
